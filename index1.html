@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Minha Rádio</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;600&display=swap" rel="stylesheet">
+
+<style>
+
+/* RESET */
+*{
+    margin:0;
+    padding:0;
+    box-sizing:border-box;
+    font-family:'Poppins', sans-serif;
+}
+
+/* FUNDO */
+body{
+    background:#000;
+    color:white;
+    overflow-x:hidden;
+}
+
+body::before{
+    content:"";
+    position:fixed;
+    width:100%;
+    height:100%;
+    background:url("logo.png") center/300px no-repeat;
+    opacity:0.05;
+    z-index:-1;
+}
+
+/* MENU */
+.menu{
+    position:fixed;
+    top:0;
+    width:100%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    padding:15px 40px;
+    background:rgba(0,0,0,0.7);
+    backdrop-filter:blur(10px);
+    z-index:1000;
+}
+
+.menu h2{
+    color:#ff0000;
+}
+
+.menu div{
+    display:flex;
+    align-items:center;
+    gap:10px;
+}
+
+.menu button{
+    background:transparent;
+    border:1px solid #ff0000;
+    color:white;
+    padding:6px 14px;
+    border-radius:20px;
+    cursor:pointer;
+    font-size:13px;
+}
+
+.menu button:hover{
+    background:#ff0000;
+}
+
+/* PLAYER NO MENU */
+.player-topo{
+    display:flex;
+    gap:6px;
+    margin-left:10px;
+}
+
+.player-topo button{
+    background:#ff0000;
+    border:none;
+    color:white;
+    padding:5px 8px;
+    border-radius:50%;
+    cursor:pointer;
+    font-size:11px;
+}
+
+/* HERO */
+.hero{
+    height:100vh;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    align-items:center;
+    text-align:center;
+}
+
+.hero h1{
+    font-size:60px;
+    color:#ff0000;
+}
+
+.botao{
+    margin-top:15px;
+    background:#ff0000;
+    border:none;
+    padding:10px 20px;
+    color:white;
+    border-radius:20px;
+    cursor:pointer;
+}
+
+/* SEÇÕES */
+.secao{
+    min-height:100vh;
+    padding:100px 20px;
+    text-align:center;
+    opacity:0;
+    transform:translateY(50px);
+    transition:0.6s;
+}
+
+.secao.ativa{
+    opacity:1;
+    transform:translateY(0);
+}
+
+/* NOTÍCIAS */
+.card{
+    background:#111;
+    margin:20px auto;
+    max-width:400px;
+    border-radius:15px;
+    overflow:hidden;
+}
+
+.card img{
+    width:100%;
+}
+
+footer{
+    background:#111;
+    padding:20px;
+    text-align:center;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- PLAYER ESCONDIDO -->
+<div id="player"></div>
+
+<!-- MENU -->
+<div class="menu">
+    <h2>🔥 Minha Rádio</h2>
+
+    <div>
+        <button onclick="irPara('home')">Home</button>
+        <button onclick="irPara('noticias')">Notícias</button>
+        <button onclick="irPara('programacao')">Programação</button>
+        <button onclick="irPara('redes')">Redes</button>
+
+        <!-- PLAYER -->
+        <div class="player-topo">
+            <button onclick="tocar()">▶</button>
+            <button onclick="pausar()">⏸</button>
+        </div>
+    </div>
+</div>
+
+<!-- HOME -->
+<div id="home" class="hero secao ativa">
+    <h1>🔥 MINHA RÁDIO</h1>
+    <p>O melhor som 🔊</p>
+
+    <button class="botao" onclick="irPara('noticias')">
+        Ver Notícias 📰
+    </button>
+</div>
+
+<!-- NOTÍCIAS -->
+<div id="noticias" class="secao">
+    <h1>📰 Notícias</h1>
+
+    <div class="card">
+        <img src="noticias.png">
+        <p>Nova atualização chegando na rádio!</p>
+    </div>
+</div>
+
+<!-- PROGRAMAÇÃO -->
+<div id="programacao" class="secao">
+    <h1>📅 Programação</h1>
+    <p>Segunda a Sexta - Hits ao vivo 🎧</p>
+</div>
+
+<!-- REDES -->
+<div id="redes" class="secao">
+    <h1>📱 Redes</h1>
+    <p>@minharadio</p>
+</div>
+
+<footer>
+    © 2026 Minha Rádio
+</footer>
+
+<!-- API YOUTUBE -->
+<script src="https://www.youtube.com/iframe_api"></script>
+
+<script>
+
+let player;
+
+function onYouTubeIframeAPIReady() {
+    player = new YT.Player('player', {
+        height: '0',
+        width: '0',
+        videoId: '10XarNSkw0s',
+        playerVars: {
+            autoplay: 0,
+            controls: 0
+        }
+    });
+}
+
+function tocar(){
+    if(player) player.playVideo();
+}
+
+function pausar(){
+    if(player) player.pauseVideo();
+}
+
+/* NAVEGAÇÃO */
+function irPara(id){
+    const destino = document.getElementById(id);
+    const secoes = document.querySelectorAll('.secao');
+
+    secoes.forEach(sec => sec.classList.remove('ativa'));
+
+    window.scrollTo({
+        top: destino.offsetTop - 60,
+        behavior:"smooth"
+    });
+
+    setTimeout(()=>{
+        destino.classList.add('ativa');
+    },200);
+}
+
+/* ANIMAÇÃO */
+window.addEventListener('scroll', ()=>{
+    const topo = window.scrollY + window.innerHeight * 0.7;
+
+    document.querySelectorAll('.secao').forEach(sec=>{
+        if(topo >= sec.offsetTop){
+            sec.classList.add('ativa');
+        }
+    });
+});
+
+</script>
+
+</body>
+</html>
